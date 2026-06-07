@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL Tutorial Lengkap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --bg2: #161b27;
+      --bg3: #1e2535;
+      --bg4: #252d40;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.15);
+      --text: #e8eaf0;
+      --text2: #8b92a5;
+      --text3: #5a6278;
+      --accent: #1cc9a0;
+      --accent2: #0f8a6e;
+      --accent3: #e3f9f3;
+      --danger: #e24b4a;
+      --danger-bg: rgba(226,75,74,0.1);
+      --warn-bg: rgba(250,199,117,0.1);
+      --warn: #fac775;
+      --blue: #378add;
+      --blue-bg: rgba(55,138,221,0.1);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Syne', sans-serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    #header {
+      height: 52px;
+      min-height: 52px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    #logo {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #logo span {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #header-progress {
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    #header-bar-wrap {
+      width: 120px;
+      height: 4px;
+      background: var(--bg4);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #header-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* ── LAYOUT ── */
+    #layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #sidebar-search {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #search-input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #search-input::placeholder { color: var(--text3); }
+    #search-input:focus { border-color: var(--accent); }
+
+    #nav-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px 0 20px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg4) transparent;
+    }
+
+    #nav-list::-webkit-scrollbar { width: 4px; }
+    #nav-list::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+    .nav-section {
+      padding: 12px 16px 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 16px;
+      font-size: 12px;
+      color: var(--text2);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+
+    .nav-item.active {
+      border-left-color: var(--accent);
+      background: rgba(28,201,160,0.08);
+      color: var(--accent);
+    }
+
+    .nav-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--bg4);
+      border: 1px solid var(--border2);
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .nav-item.done .nav-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .nav-item.active .nav-dot {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 6px rgba(28,201,160,0.5);
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--bg4);
+      color: var(--text3);
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    /* ── MAIN ── */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #topic-header {
+      padding: 14px 28px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    #topic-title {
+      font-family: var(--sans);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    #topic-badge {
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(28,201,160,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(28,201,160,0.25);
+      letter-spacing: 0.5px;
+    }
+
+    #content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bg4) transparent;
+    }
+
+    #content-area::-webkit-scrollbar { width: 5px; }
+    #content-area::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 12px;
+    }
+
+    .explanation {
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .explanation code {
+      font-family: var(--mono);
+      background: var(--bg4);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* ── CODE BLOCK ── */
+    .sql-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.9;
+      color: #c9d1d9;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .sql-block::before {
+      content: 'SQL';
+      position: absolute;
+      top: 10px; right: 14px;
+      font-size: 9px;
+      color: var(--text3);
+      letter-spacing: 1px;
+    }
+
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .num { color: #79c0ff; }
+    .cmt { color: #6e7681; font-style: italic; }
+
+    /* ── QUIZ ── */
+    .quiz-q {
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .quiz-opt {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: var(--mono);
+      cursor: pointer;
+      color: var(--text2);
+      transition: all 0.15s;
+      background: var(--bg3);
+    }
+
+    .quiz-opt:hover { border-color: var(--border2); color: var(--text); background: var(--bg4); }
+    .quiz-opt.correct { background: rgba(28,201,160,0.1); border-color: var(--accent); color: var(--accent); }
+    .quiz-opt.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .quiz-opt.disabled { cursor: default; pointer-events: none; }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      font-size: 13px;
+      font-family: var(--sans);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      display: none;
+      line-height: 1.6;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: rgba(28,201,160,0.08); color: var(--accent); border: 1px solid rgba(28,201,160,0.2); }
+    .quiz-feedback.no { background: var(--danger-bg); color: #f47c7c; border: 1px solid rgba(226,75,74,0.2); }
+
+    /* ── BOTTOM BAR ── */
+    #bottom-bar {
+      padding: 12px 28px;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-family: var(--mono);
+      cursor: pointer;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--text);
+      transition: all 0.15s;
+      letter-spacing: 0.3px;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--bg4); border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #23e0b4; border-color: #23e0b4; color: var(--bg); }
+
+    #topic-counter { font-size: 11px; color: var(--text3); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #sidebar { width: 220px; min-width: 220px; }
+      #content-area { padding: 16px; }
+      #topic-header { padding: 12px 16px; }
+      #bottom-bar { padding: 10px 16px; }
+    }
+
+    @media (max-width: 600px) {
+      #sidebar { display: none; }
+      #mobile-menu-btn { display: flex !important; }
+    }
+
+    #mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px; height: 32px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg3);
+      cursor: pointer;
+      color: var(--text2);
+      font-size: 16px;
+    }
+
+    /* ── SCROLL TO TOP ── */
+    #scrolltop {
+      position: fixed;
+      bottom: 80px; right: 20px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(28,201,160,0.3);
+      transition: opacity 0.2s;
+      z-index: 100;
+    }
+
+    #scrolltop:hover { background: #23e0b4; }
+
+    /* done screen */
+    .done-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 48px;
+      text-align: center;
+    }
+
+    .done-icon { font-size: 64px; }
+    .done-title { font-family: var(--sans); font-size: 28px; font-weight: 700; color: var(--accent); }
+    .done-sub { font-family: var(--sans); color: var(--text2); font-size: 15px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="logo">
+      <span>SQL</span> Tutorial Lengkap
+    </div>
+    <div id="header-right">
+      <span id="header-progress">0 / 0</span>
+      <div id="header-bar-wrap">
+        <div id="header-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div id="layout">
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div id="sidebar-search">
+        <input type="text" id="search-input" placeholder="Cari topik...">
+      </div>
+      <div id="nav-list"></div>
+    </div>
+
+    <!-- MAIN -->
+    <div id="main">
+      <div id="topic-header">
+        <div id="topic-title">—</div>
+        <div id="topic-badge">—</div>
+      </div>
+      <div id="content-area"></div>
+      <div id="bottom-bar">
+        <button class="btn" id="btn-prev">← Sebelumnya</button>
+        <span id="topic-counter"></span>
+        <button class="btn btn-primary" id="btn-next">Selanjutnya →</button>
+      </div>
+    </div>
+
+  </div>
+
+  <button id="scrolltop" title="Ke atas">↑</button>
+
+  <script src="data.js"></script>
+  <script>
+    // ── LOGIKA UTAMA APLIKASI ──
+    
+    // Flat-kan semua item dari tiap section agar mudah dinavigasi (Prev/Next)
+    let allItems = [];
+    TOPICS.forEach(section => {
+      section.items.forEach(item => {
+        // Simpan juga informasi nama section-nya
+        item.sectionName = section.section;
+        allItems.push(item);
+      });
+    });
+
+    let currentIndex = 0;
+    // Menyimpan status bab yang sudah selesai dibaca/dijawab benar
+    let completedTopics = new Set();
+
+    // DOM Elements
+    const navList = document.getElementById('nav-list');
+    const topicTitle = document.getElementById('topic-title');
+    const topicBadge = document.getElementById('topic-badge');
+    const contentArea = document.getElementById('content-area');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const topicCounter = document.getElementById('topic-counter');
+    const progressText = document.getElementById('header-progress');
+    const progressBar = document.getElementById('header-bar');
+    const searchInput = document.getElementById('search-input');
+    const scrollTopBtn = document.getElementById('scrolltop');
+
+    // 1. RENDER SIDEBAR NAVIGASI
+    function renderSidebar(filterText = '') {
+      navList.innerHTML = '';
+      
+      TOPICS.forEach(section => {
+        // Filter item berdasarkan pencarian jika ada
+        const filteredItems = section.items.filter(item => 
+          item.title.toLowerCase().includes(filterText.toLowerCase()) ||
+          item.explain.toLowerCase().includes(filterText.toLowerCase())
+        );
+
+        if (filteredItems.length > 0) {
+          // Buat Judul Section (e.g., SQL TUTORIAL)
+          const sectionEl = document.createElement('div');
+          sectionEl.className = 'nav-section';
+          sectionEl.textContent = section.section;
+          navList.appendChild(sectionEl);
+
+          // Buat Item di dalam Section
+          filteredItems.forEach(item => {
+            const globalIndex = allItems.findIndex(i => i.id === item.id);
+            const itemEl = document.createElement('div');
+            itemEl.className = `nav-item ${globalIndex === currentIndex ? 'active' : ''} ${completedTopics.has(item.id) ? 'done' : ''}`;
+            
+            itemEl.innerHTML = `
+              <div class="nav-dot"></div>
+              <span>${item.title}</span>
+              <span class="nav-badge">${item.badge}</span>
+            `;
+
+            itemEl.addEventListener('click', () => {
+              currentIndex = globalIndex;
+              renderCurrentTopic();
+            });
+
+            navList.appendChild(itemEl);
+          });
+        }
+      });
+    }
+
+    // 2. RENDER KONTEN TOPIK AKTIF
+    function renderCurrentTopic() {
+      if (currentIndex >= allItems.length) {
+        renderDoneScreen();
+        return;
+      }
+
+      const current = allItems[currentIndex];
+
+      // Update Header & Navigasi Atas
+      topicTitle.textContent = current.title;
+      topicBadge.textContent = current.badge;
+      topicCounter.textContent = `${currentIndex + 1} dari ${allItems.length}`;
+      
+      // Update Progress Bar Global
+      const progressPercent = (completedTopics.size / allItems.length) * 100;
+      progressText.textContent = `${completedTopics.size} / ${allItems.length}`;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Kosongkan dan Isi Ulang Content Area
+      contentArea.innerHTML = '';
+
+      // Card 1: Penjelasan (Explanation)
+      const cardExplain = document.createElement('div');
+      cardExplain.className = 'card';
+      cardExplain.innerHTML = `
+        <div class="card-label">Penjelasan Materi</div>
+        <div class="explanation">${current.explain}</div>
+      `;
+      contentArea.appendChild(cardExplain);
+
+      // Card 2: Blok Kode SQL (Jika ada kodenya)
+      if (current.code && current.code.trim() !== "") {
+        const cardCode = document.createElement('div');
+        cardCode.className = 'card';
+        cardCode.innerHTML = `
+          <div class="card-label">Contoh Sintaks SQL</div>
+          <div class="sql-block">${current.code}</div>
+        `;
+        contentArea.appendChild(cardCode);
+      }
+
+      // Card 3: Kuis Interaktif
+      if (current.quiz) {
+        const cardQuiz = document.createElement('div');
+        cardQuiz.className = 'card';
+        
+        let optionsHTML = '';
+        current.quiz.opts.forEach((opt, idx) => {
+          optionsHTML += `<div class="quiz-opt" data-index="${idx}">${opt}</div>`;
+        });
+
+        cardQuiz.innerHTML = `
+          <div class="card-label">Uji Pemahaman (Kuis)</div>
+          <div class="quiz-q">${current.quiz.q}</div>
+          <div class="quiz-options">${optionsHTML}</div>
+          <div class="quiz-feedback"></div>
+        `;
+
+        contentArea.appendChild(cardQuiz);
+
+        // Logika Interaksi Klik Opsi Kuis
+        const optionsEls = cardQuiz.querySelectorAll('.quiz-opt');
+        const feedbackEl = cardQuiz.querySelector('.quiz-feedback');
+
+        optionsEls.forEach(optEl => {
+          optEl.addEventListener('click', function() {
+            const selectedIdx = parseInt(this.getAttribute('data-index'));
+            
+            // Matikan semua opsi agar tidak bisa klik berkali-kali setelah menjawab
+            optionsEls.forEach(el => el.classList.add('disabled'));
+
+            if (selectedIdx === current.quiz.ans) {
+              this.classList.add('correct');
+              feedbackEl.className = 'quiz-feedback show ok';
+              feedbackEl.innerHTML = `<strong>Benar!</strong> ${current.quiz.hint || ''}`;
+              
+              // Tandai topik ini selesai
+              completedTopics.add(current.id);
+              updateProgress();
+            } else {
+              this.classList.add('wrong');
+              // Tampilkan juga mana jawaban yang seharusnya benar
+              optionsEls[current.quiz.ans].classList.add('correct');
+              feedbackEl.className = 'quiz-feedback show no';
+              feedbackEl.innerHTML = `<strong>Kurang Tepat.</strong> Jawabannya adalah: <em>${current.quiz.opts[current.quiz.ans]}</em>.<br><small>${current.quiz.hint || ''}</small>`;
+            }
+          });
+        });
+      }
+
+      // Atur Status Tombol Navigasi Bawah
+      btnPrev.disabled = currentIndex === 0;
+      if (currentIndex === allItems.length - 1) {
+        btnNext.textContent = 'Selesai Belajar 🎉';
+      } else {
+        btnNext.textContent = 'Selanjutnya →';
+      }
+
+      // Refresh status active di sidebar tanpa re-render total (biar scroll tidak mental)
+      document.querySelectorAll('.nav-item').forEach((el, index) => {
+        if (index === currentIndex) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+        
+        // Update juga tanda checklist selesai
+        const itemId = allItems[index]?.id;
+        if (completedTopics.has(itemId)) {
+          el.classList.add('done');
+        }
+      });
+
+      contentArea.scrollTop = 0;
+    }
+
+    // 3. REFRESH STATUS PROGRESS SAJA
+    function updateProgress() {
+      const progressPercent = (completedTopics.size / allItems.length) * 100;
+      progressText.textContent = `${completedTopics.size} / ${allItems.length}`;
+      progressBar.style.width = `${progressPercent}%`;
+      
+      // Update class done di sidebar secara real-time
+      document.querySelectorAll('.nav-item').forEach((el, index) => {
+        const itemId = allItems[index]?.id;
+        if (completedTopics.has(itemId)) {
+          el.classList.add('done');
+        }
+      });
+    }
+
+    // 4. SCREEN KETIKA SEMUA MATERI SELESAI
+    function renderDoneScreen() {
+      topicTitle.textContent = 'Selamat!';
+      topicBadge.textContent = 'Selesai';
+      btnNext.disabled = true;
+      
+      contentArea.innerHTML = `
+        <div class="done-screen animate">
+          <div class="done-icon">🏆</div>
+          <div class="done-title">Materi Selesai!</div>
+          <div class="done-sub">
+            Hebat! Anda telah mempelajari seluruh konsep dasar hingga lanjutan SQL Database.<br>
+            Silakan segarkan (refresh) halaman untuk mengulang kembali tutorial.
+          </div>
+        </div>
+      `;
+    }
+
+    // 5. EVENT LISTENERS UTK TOMBOL PREV / NEXT
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrentTopic();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (currentIndex < allItems.length - 1) {
+        currentIndex++;
+        renderCurrentTopic();
+      } else if (currentIndex === allItems.length - 1) {
+        currentIndex++; // Masuk ke screen Done
+        renderCurrentTopic();
+      }
+    });
+
+    // 6. FITUR LIVE SEARCH SIDEBAR
+    searchInput.addEventListener('input', (e) => {
+      renderSidebar(e.target.value);
+    });
+
+    // 7. SCROLL TO TOP FITUR
+    contentArea.addEventListener('scroll', () => {
+      if (contentArea.scrollTop > 200) {
+        scrollTopBtn.style.display = 'flex';
+      } else {
+        scrollTopBtn.style.display = 'none';
+      }
+    });
+
+    scrollTopBtn.addEventListener('click', () => {
+      contentArea.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // INIT JALANKAN PERTAMA KALI
+    renderSidebar();
+    renderCurrentTopic();
+  </script>
+</body>
+</html>
